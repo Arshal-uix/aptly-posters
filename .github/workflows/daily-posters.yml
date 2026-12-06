@@ -7,6 +7,11 @@ on:
     - cron: '25 1 * * *'   # 06:55 IST every day (GitHub cron is in UTC)
     - cron: '25 7 * * *'   # 12:55 IST refresh, picks up schedule changes made in the morning
   workflow_dispatch:        # "Run workflow" button for a manual refresh any time
+    inputs:
+      date:
+        description: 'Date (YYYY-MM-DD). Leave empty for today.'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -30,7 +35,7 @@ jobs:
           node-version: 20
       - run: npm install --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
-      - run: node src/site.js --out site
+      - run: node src/site.js --out site ${{ github.event.inputs.date && format('--date {0}', github.event.inputs.date) || '' }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
