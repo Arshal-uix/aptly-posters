@@ -1,0 +1,43 @@
+// Library entry point — use this if you want to call the generator from your own backend.
+//
+//   import { buildPosters } from 'aptly-poster-service';
+//   const posters = await buildPosters({ date: '2026-12-06' });
+//   for (const p of posters) { const png = await p.png(); /* upload / send */ }
+//
+import { getAvailability, makeApi, nowInZone } from './availability.js';
+import { buildCaption } from './caption.js';
+import { posterHtml, splitIntoPosters } from './template.js';
+import { renderPng, closeBrowser } from './renderer.js';
+
+export { getAvailability, makeApi, nowInZone, buildCaption, posterHtml, splitIntoPosters, renderPng, closeBrowser };
+
+const slugify = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+/**
+ * Everything for one day: one entry per poster (clinics with more than 6 doctors get Part 1/2…).
+ * Each entry: { clinicId, clinic, slug, part, parts, date, doctors, caption, html, png() }
+ */
+export async function buildPosters({ date, api, now } = {}) {
+  const clinics = await getAvailability({ date, api, now });
+  const out = [];
+  for (const c of clinics) {
+    const caption = buildCaption(c); // one caption per clinic, all doctors
+    for (const p of splitIntoPosters(c)) {
+      const html = posterHtml(p);
+      out.push({
+        clinicId: c.clinicId,
+        clinic: c.clinic,
+        slug: slugify(c.clinic) + (p.parts > 1 ? `-part${p.part}` : ''),
+        part: p.part,
+        parts: p.parts,
+        date: c.date,
+        link: c.link,
+        doctors: p.doctors,
+        caption,
+        html,
+        png: () => renderPng(html),
+      });
+    }
+  }
+  return out;
+}

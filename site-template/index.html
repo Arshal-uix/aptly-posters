@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ml"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ഇന്നത്തെ ഡോക്ടർ പോസ്റ്ററുകൾ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Baloo+Chettan+2:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, practical ops sheet for a daily WhatsApp broadcast
+   IDEA: a WhatsApp chat of ready-to-forward messages — poster on top, caption bubble below
+   PICTURE: each poster itself, big, with its caption bubble attached
+   COLOUR and TYPE: Aptly blue #2049BF on #F5F7FC, WhatsApp bubble green for captions; Jakarta + Baloo Chettan 2
+   LAYOUT: single column, one card per clinic, sticky jump row */
+:root{color-scheme:light dark;--bg:light-dark(#F5F7FC,#0F1220);--card:light-dark(#fff,#191D2F);--ink:light-dark(#191D2F,#EEF1FA);--mut:light-dark(#5E6479,#A3A9BD);--blue:#2049BF;--bub:light-dark(#DCF8C6,#144D37);--bubink:light-dark(#111B21,#E9EDEF);--line:light-dark(#E2E7F3,#2A3047)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Plus Jakarta Sans','Baloo Chettan 2',system-ui,sans-serif;overflow-x:clip}
+header{padding:28px max(5vw,16px) 8px;max-width:640px;margin:0 auto}
+h1{font:800 clamp(26px,6vw,34px)/1.1 'Plus Jakarta Sans','Baloo Chettan 2',sans-serif;margin:0 0 6px;letter-spacing:-.02em;text-wrap:balance}
+.sub{color:var(--mut);margin:0}
+.how{margin:16px 0 0;padding:14px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);font-size:15px}
+.how ol{margin:6px 0 0;padding-inline-start:20px}.how li{margin:3px 0}
+.how b{color:var(--blue)}
+nav{position:sticky;top:0;z-index:2;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:8px;overflow-x:auto;padding:10px max(5vw,16px);max-width:640px;margin:0 auto;scrollbar-width:none}
+nav a{flex:none;font:700 13px 'Plus Jakarta Sans';color:var(--blue);text-decoration:none;background:var(--card);border:1px solid var(--line);padding:8px 12px;border-radius:99px;white-space:nowrap}
+main{max-width:640px;margin:0 auto;padding:12px max(4vw,12px) 60px;display:grid;gap:28px}
+.card{background:var(--card);border-radius:22px;overflow:hidden;border:1px solid var(--line);scroll-margin-top:64px}
+.card img{display:block;width:100%;height:auto;aspect-ratio:1080/1350;background:#E9EEFA}
+.bub{margin:0 12px 12px;margin-top:-1px;padding:12px 14px;background:var(--bub);color:var(--bubink);border-radius:0 0 14px 14px;white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.5 'Baloo Chettan 2','Plus Jakarta Sans',sans-serif;-webkit-user-select:text;user-select:text}
+.row{display:flex;gap:10px;padding:0 12px 14px;align-items:center;flex-wrap:wrap}
+button{font:700 16px 'Baloo Chettan 2','Plus Jakarta Sans',sans-serif;min-height:48px;padding:10px 18px;border-radius:14px;border:0;background:var(--blue);color:#fff;cursor:pointer;flex:1}
+button.wa{background:#1FA855}button.ghost{background:transparent;color:var(--blue);border:1.5px solid var(--blue)}button.done{background:#14A05A;color:#fff;border-color:#14A05A}
+.empty{padding:40px 16px;text-align:center;color:var(--mut)}
+button:focus-visible,nav a:focus-visible{outline:3px solid #0099FF;outline-offset:2px}
+.hint{font-size:13px;color:var(--mut);padding:0 12px 14px;margin:0}
+@media (prefers-reduced-motion:no-preference){button{transition:background .2s}}
+</style></head><body>
+<header>
+<h1>ഇന്നത്തെ ഡോക്ടർ പോസ്റ്ററുകൾ — __DATE_ML__</h1>
+<p class="sub">__COUNT__ ക്ലിനിക്കുകൾ · അപ്ഡേറ്റ് ചെയ്തത് __UPDATED__</p>
+<div class="how"><b>ഷെയർ ചെയ്യാൻ:</b>
+<ol>
+<li><b>WhatsApp-ൽ ഷെയർ</b> അമർത്തുക — ക്യാപ്ഷൻ കോപ്പി ആകും, പോസ്റ്റർ ഷെയർ ചെയ്യാനുള്ള മെനു തുറക്കും.</li>
+<li>WhatsApp → ക്ലിനിക്കിന്റെ ചാറ്റ് / ഗ്രൂപ്പ് തിരഞ്ഞെടുക്കുക.</li>
+<li>ക്യാപ്ഷൻ ബോക്സിൽ ക്യാപ്ഷൻ വന്നിട്ടില്ലെങ്കിൽ ലോങ്ങ്-പ്രസ്സ് ചെയ്ത് <b>Paste</b> → അയക്കുക.</li>
+</ol></div>
+</header>
+<nav><div class="scroll" id="nav"></div></nav>
+<main id="list"></main>
+<script>
+{
+const items=__DATA__;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+if(!items.length){document.getElementById('list').innerHTML='<p class="empty">ഇന്ന് ഒരു ക്ലിനിക്കിലും ഡോക്ടർ ഷെഡ്യൂൾ ഇല്ല.</p>'}
+document.getElementById('nav').innerHTML=items.map((it,i)=>`<a href="#c${i}">${esc(it.clinic)}</a>`).join('');
+document.getElementById('list').innerHTML=items.map((it,i)=>`<section class="card" id="c${i}">
+<img src="img/${esc(it.slug)}.png" alt="${esc(it.clinic)} — ഇന്ന് ലഭ്യമായ ഡോക്ടർമാർ" loading="${i<2?'eager':'lazy'}">
+<div class="bub" id="t${i}">${esc(it.cap)}</div>
+<div class="row"><button type="button" class="wa" data-share="${i}">WhatsApp-ൽ ഷെയർ</button><button type="button" class="ghost" data-i="${i}">ക്യാപ്ഷൻ കോപ്പി</button></div>
+</section>`).join('');
+const selectText=el=>{const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r)};
+const copy=async txt=>{try{await navigator.clipboard.writeText(txt);return true}catch{return false}};
+document.getElementById('list').addEventListener('click',async e=>{
+  const sb=e.target.closest('button[data-share]');
+  if(sb){const i=+sb.dataset.share,it=items[i];await copy(it.cap);
+    try{const blob=await fetch('img/'+it.slug+'.png').then(r=>r.blob());
+      const file=new File([blob],it.slug+'.png',{type:'image/png'});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:it.cap});}
+      else{window.open('https://wa.me/?text='+encodeURIComponent(it.cap),'_blank');}
+    }catch(err){}
+    return;}
+  const b=e.target.closest('button[data-i]');if(!b)return;
+  const i=+b.dataset.i,el=document.getElementById('t'+i);
+  try{await navigator.clipboard.writeText(items[i].cap);b.textContent='കോപ്പി ആയി ✓';b.classList.add('done');
+    setTimeout(()=>{b.textContent='ക്യാപ്ഷൻ കോപ്പി';b.classList.remove('done')},2500)}
+  catch(err){selectText(el);b.textContent='ടെക്സ്റ്റ് സെലക്ട് ചെയ്തു — Copy അമർത്തൂ'}
+});
+}
+</script>
+</body></html>

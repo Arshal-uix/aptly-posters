@@ -1,0 +1,21 @@
+{
+  "name": "aptly-poster-service",
+  "version": "1.0.0",
+  "description": "Generates Aptly Care 'Doctors available today' WhatsApp posters (PNG) and captions per clinic, straight from the Aptly API. No AI involved.",
+  "type": "module",
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "generate": "node src/cli.js",
+    "test": "node test/run.js",
+    "site": "node src/site.js --out site"
+  },
+  "dependencies": {
+    "playwright": "^1.47.0"
+  },
+  "license": "UNLICENSED",
+  "private": true
+}

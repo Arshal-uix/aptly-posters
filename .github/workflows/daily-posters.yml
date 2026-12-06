@@ -1,0 +1,39 @@
+# Builds today's posters every morning and publishes them to GitHub Pages.
+# Open https://<your-github-username>.github.io/<repo-name>/ on your phone.
+name: Daily doctor posters
+
+on:
+  schedule:
+    - cron: '25 1 * * *'   # 06:55 IST every day (GitHub cron is in UTC)
+    - cron: '25 7 * * *'   # 12:55 IST refresh, picks up schedule changes made in the morning
+  workflow_dispatch:        # "Run workflow" button for a manual refresh any time
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: node src/site.js --out site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
