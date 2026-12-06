@@ -44,11 +44,6 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
       - run: node src/site.js --out site ${{ github.event.inputs.date && format('--date {0}', github.event.inputs.date) || '' }}
-      - uses: actions/upload-artifact@v4
-        with:
-          name: posters-json
-          path: site/posters.json
-          retention-days: 3
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -72,10 +67,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - uses: actions/download-artifact@v4
-        with:
-          name: posters-json
-          path: site
       - name: Send
         env:
           WHATSAPP_TOKEN: ${{ secrets.WHATSAPP_TOKEN }}
@@ -86,7 +77,10 @@ jobs:
           WHATSAPP_LANG: ${{ vars.WHATSAPP_LANG }}
           WHATSAPP_SKIP: ${{ vars.WHATSAPP_SKIP }}
           RESEND: ${{ inputs.resend && 'true' || 'false' }}
-        run: node src/send.js --posters site/posters.json
+          INPUT_DATE: ${{ inputs.date }}
+        run: |
+          export EXPECT_DATE="${INPUT_DATE:-$(TZ=Asia/Kolkata date +%F)}"
+          node src/send.js --posters https://arshal-uix.github.io/aptly-posters/posters.json
       - name: Remember who was sent
         if: always()
         run: |

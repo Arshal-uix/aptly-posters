@@ -75,6 +75,20 @@ async function waitForImage(url) {
   return false;
 }
 
+// posters.json from a file, or from the live site (waits until the new build is published)
+async function loadPosters(src) {
+  if (!/^https?:/.test(src)) return JSON.parse(await readFile(src, 'utf8'));
+  const want = env('EXPECT_DATE');
+  for (let i = 0; i < 18; i++) {
+    try {
+      const r = await fetch(`${src}?t=${Date.now()}`, { cache: 'no-store' });
+      if (r.ok) { const j = await r.json(); if (!want || j.date === want) return j; }
+    } catch {}
+    await sleep(10_000);
+  }
+  throw new Error(`Could not load ${src}${want ? ` for ${want}` : ''}`);
+}
+
 async function send(body) {
   for (let attempt = 1; attempt <= 3; attempt++) {
     const r = await fetch(`https://graph.facebook.com/${GRAPH}/${PHONE_ID}/messages`, {
@@ -96,7 +110,7 @@ async function main() {
   if (!DRY && (!TOKEN || !PHONE_ID)) throw new Error('WHATSAPP_TOKEN / WHATSAPP_PHONE_NUMBER_ID secrets are missing.');
   if (MODE === 'test' && !TEST_TO) throw new Error('WHATSAPP_MODE=test needs WHATSAPP_TEST_TO (your own number).');
 
-  const { date, posters } = JSON.parse(await readFile(POSTERS, 'utf8'));
+  const { date, posters } = await loadPosters(POSTERS);
   let state = {};
   try { state = JSON.parse(await readFile(STATE, 'utf8')); } catch {}
   // keep only the last 7 days
