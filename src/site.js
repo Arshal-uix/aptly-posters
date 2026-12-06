@@ -17,6 +17,13 @@ const ML_MONTHS = ['ജനുവരി', 'ഫെബ്രുവരി', 'മാ�
 const mlDate = d => { const [y, m, day] = d.split('-').map(Number); const wd = new Date(Date.UTC(y, m - 1, day)).getUTCDay(); return `${ML_DAYS[wd]}, ${day} ${ML_MONTHS[m - 1]}`; };
 
 const date = arg('date') || nowInZone().date;
+
+// WhatsApp number per clinic. Default: the clinic's phone number in the Aptly app.
+// To use a different WhatsApp number, add it to clinic-whatsapp.json: { "<clinicId>": "9876543210" }
+const waNumber = raw => { const d = String(raw || '').replace(/\D/g, ''); if (!d) return null; if (d.length === 10) return '91' + d; if (d.length === 11 && d.startsWith('0')) return '91' + d.slice(1); return d; };
+const showNumber = n => n && n.startsWith('91') && n.length === 12 ? `+91 ${n.slice(2, 7)} ${n.slice(7)}` : (n ? `+${n}` : '');
+let overrides = {};
+try { overrides = JSON.parse(await readFile(join(ROOT, 'clinic-whatsapp.json'), 'utf8')); } catch {}
 const out = arg('out') || 'site';
 
 try {
@@ -28,9 +35,12 @@ const api = process.env.APTLY_FIXTURE ? await fixtureApi(process.env.APTLY_FIXTU
 
   const items = [];
   const captions = [];
+  const contacts = [];
   for (const p of posters) {
     await writeFile(join(out, 'img', `${p.slug}.png`), await p.png());
-    items.push({ slug: p.slug, clinic: p.parts > 1 ? `${p.clinic} (${p.part}/${p.parts})` : p.clinic, cap: p.caption });
+    const wa = waNumber(overrides[p.clinicId] || p.phone);
+    items.push({ slug: p.slug, clinic: p.parts > 1 ? `${p.clinic} (${p.part}/${p.parts})` : p.clinic, cap: p.caption, wa, waShow: showNumber(wa) });
+    if (p.part === 1) contacts.push({ clinicId: p.clinicId, clinic: p.clinic, whatsapp: wa, source: overrides[p.clinicId] ? 'clinic-whatsapp.json' : 'Aptly app phoneNumber', appPhone: p.phone, appAltPhone: p.phone2 });
     if (p.part === 1) captions.push(p.caption);
     console.log(`✓ ${p.slug}`);
   }
@@ -48,6 +58,7 @@ const api = process.env.APTLY_FIXTURE ? await fixtureApi(process.env.APTLY_FIXTU
   await writeFile(join(out, 'index.html'), html);
   await writeFile(join(out, 'all_captions.txt'), captions.join('\n\n────────────\n\n') + '\n');
   await writeFile(join(out, '.nojekyll'), '');
+  await writeFile(join(out, 'contacts.json'), JSON.stringify(contacts, null, 2));
   console.log(`\nSite for ${date}: ${posters.length} poster(s) → ${out}/`);
 } finally {
   await closeBrowser();

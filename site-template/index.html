@@ -26,7 +26,7 @@ h1{font:800 clamp(26px,6vw,34px)/1.1 'Plus Jakarta Sans','Baloo Chettan 2',sans-
 .sub{color:var(--mut);margin:0}
 .how{margin:16px 0 0;padding:14px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);font-size:15px}
 .how ol{margin:6px 0 0;padding-inline-start:20px}.how li{margin:3px 0}
-.how b{color:var(--blue)}
+.how b{color:var(--blue)}.how .tip{margin:8px 0 0;font-size:14px;color:var(--mut)}
 nav{position:sticky;top:0;z-index:2;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 nav .scroll{display:flex;gap:8px;overflow-x:auto;padding:10px max(5vw,16px);max-width:640px;margin:0 auto;scrollbar-width:none}
 nav a{flex:none;font:700 13px 'Plus Jakarta Sans';color:var(--blue);text-decoration:none;background:var(--card);border:1px solid var(--line);padding:8px 12px;border-radius:99px;white-space:nowrap}
@@ -37,6 +37,9 @@ main{max-width:640px;margin:0 auto;padding:12px max(4vw,12px) 60px;display:grid;
 .row{display:flex;gap:10px;padding:0 12px 14px;align-items:center;flex-wrap:wrap}
 button{font:700 16px 'Baloo Chettan 2','Plus Jakarta Sans',sans-serif;min-height:48px;padding:10px 18px;border-radius:14px;border:0;background:var(--blue);color:#fff;cursor:pointer;flex:1}
 button.wa{background:#1FA855}button.ghost{background:transparent;color:var(--blue);border:1.5px solid var(--blue)}button.done{background:#14A05A;color:#fff;border-color:#14A05A}
+.chat{padding-top:0}.chat a{min-height:48px;border-radius:14px;text-decoration:none;display:flex;flex-direction:column;justify-content:center;align-items:center;font:700 15px 'Baloo Chettan 2','Plus Jakarta Sans',sans-serif;padding:6px 12px}
+.chat .open{flex:2;background:var(--bub);color:var(--bubink);border:1.5px solid #1FA855}.chat .open small{font:600 12px 'Plus Jakarta Sans',sans-serif;opacity:.8}
+.chat .save{flex:1;border:1.5px solid var(--line);color:var(--ink);background:var(--card)}
 .empty{padding:40px 16px;text-align:center;color:var(--mut)}
 button:focus-visible,nav a:focus-visible{outline:3px solid #0099FF;outline-offset:2px}
 .hint{font-size:13px;color:var(--mut);padding:0 12px 14px;margin:0}
@@ -45,12 +48,13 @@ button:focus-visible,nav a:focus-visible{outline:3px solid #0099FF;outline-offse
 <header>
 <h1>ഇന്നത്തെ ഡോക്ടർ പോസ്റ്ററുകൾ — __DATE_ML__</h1>
 <p class="sub">__COUNT__ ക്ലിനിക്കുകൾ · അപ്ഡേറ്റ് ചെയ്തത് __UPDATED__</p>
-<div class="how"><b>ഷെയർ ചെയ്യാൻ:</b>
+<div class="how"><b>ക്ലിനിക്കിന് നേരിട്ട് അയക്കാൻ:</b>
 <ol>
-<li><b>WhatsApp-ൽ ഷെയർ</b> അമർത്തുക — ക്യാപ്ഷൻ കോപ്പി ആകും, പോസ്റ്റർ ഷെയർ ചെയ്യാനുള്ള മെനു തുറക്കും.</li>
-<li>WhatsApp → ക്ലിനിക്കിന്റെ ചാറ്റ് / ഗ്രൂപ്പ് തിരഞ്ഞെടുക്കുക.</li>
-<li>ക്യാപ്ഷൻ ബോക്സിൽ ക്യാപ്ഷൻ വന്നിട്ടില്ലെങ്കിൽ ലോങ്ങ്-പ്രസ്സ് ചെയ്ത് <b>Paste</b> → അയക്കുക.</li>
-</ol></div>
+<li><b>പോസ്റ്റർ സേവ്</b> — പോസ്റ്റർ ഫോണിൽ സേവ് ആകും.</li>
+<li><b>ക്ലിനിക് ചാറ്റ് തുറക്കുക</b> — ക്യാപ്ഷൻ കോപ്പി ആകും, ആ ക്ലിനിക്കിന്റെ WhatsApp ചാറ്റ് നേരിട്ട് തുറക്കും.</li>
+<li>ചാറ്റിൽ 📎/+ → സേവ് ചെയ്ത പോസ്റ്റർ → ക്യാപ്ഷൻ ബോക്സിൽ <b>Paste</b> → അയക്കുക.</li>
+</ol>
+<p class="tip">ഗ്രൂപ്പിലേക്കോ മറ്റാർക്കെങ്കിലുമോ അയക്കാൻ <b>WhatsApp-ൽ ഷെയർ</b> ഉപയോഗിക്കുക.</p></div>
 </header>
 <nav><div class="scroll" id="nav"></div></nav>
 <main id="list"></main>
@@ -63,11 +67,14 @@ document.getElementById('list').innerHTML=items.map((it,i)=>`<section class="car
 <img src="img/${esc(it.slug)}.png" alt="${esc(it.clinic)} — ഇന്ന് ലഭ്യമായ ഡോക്ടർമാർ" loading="${i<2?'eager':'lazy'}">
 <div class="bub" id="t${i}">${esc(it.cap)}</div>
 <div class="row"><button type="button" class="wa" data-share="${i}">WhatsApp-ൽ ഷെയർ</button><button type="button" class="ghost" data-i="${i}">ക്യാപ്ഷൻ കോപ്പി</button></div>
+${it.wa?`<div class="row chat"><a class="open" href="https://wa.me/${esc(it.wa)}" target="_blank" rel="noopener" data-open="${i}"><span>ക്ലിനിക് ചാറ്റ് തുറക്കുക</span><small>${esc(it.waShow)}</small></a><a class="save" href="img/${esc(it.slug)}.png" download="${esc(it.slug)}.png">പോസ്റ്റർ സേവ്</a></div>`:''}
 </section>`).join('');
 if(!items.length){document.getElementById('list').innerHTML='<p class="empty">ഇന്നത്തെ സെഷനുകൾ എല്ലാം കഴിഞ്ഞു, അല്ലെങ്കിൽ ഇന്ന് ഒരു ക്ലിനിക്കിലും ഡോക്ടർ ഷെഡ്യൂൾ ഇല്ല.</p>';document.querySelector('nav').style.display='none'}
 const selectText=el=>{const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r)};
 const copy=async txt=>{try{await navigator.clipboard.writeText(txt);return true}catch{return false}};
 document.getElementById('list').addEventListener('click',async e=>{
+  const ob=e.target.closest('a[data-open]');
+  if(ob){copy(items[+ob.dataset.open].cap);return;}
   const sb=e.target.closest('button[data-share]');
   if(sb){const i=+sb.dataset.share,it=items[i];await copy(it.cap);
     try{const blob=await fetch('img/'+it.slug+'.png').then(r=>r.blob());

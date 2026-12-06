@@ -132,6 +132,8 @@ export async function getAvailability({ date, api = makeApi(), now = nowInZone()
       address: detail.address || '',
       area: cleanAddress(detail.address),
       logo: detail.profilePicture || null,
+      phone: detail.phoneNumber || null,
+      phone2: detail.alternatePhoneNumber || null,
       link: `${config.appBase}/c/${c.id}`,
       date,
       dateLabel: shortDate(date),
