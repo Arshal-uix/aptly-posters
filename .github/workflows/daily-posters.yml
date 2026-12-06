@@ -12,6 +12,14 @@ on:
         description: 'Date (YYYY-MM-DD). Leave empty for today.'
         required: false
         default: ''
+      resend:
+        description: 'WhatsApp: send again to clinics that already got today''s poster'
+        type: boolean
+        default: false
+      send:
+        description: 'WhatsApp: send to clinics in this run'
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -20,7 +28,7 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -36,9 +44,55 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
       - run: node src/site.js --out site ${{ github.event.inputs.date && format('--date {0}', github.event.inputs.date) || '' }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: posters-json
+          path: site/posters.json
+          retention-days: 3
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
       - id: deploy
         uses: actions/deploy-pages@v4
+
+  # Sends each clinic its poster on WhatsApp (Meta Cloud API). Stays off until the
+  # repo variable WHATSAPP_MODE is set to "test" or "live". See WHATSAPP.md.
+  whatsapp:
+    needs: build
+    if: ${{ (vars.WHATSAPP_MODE == 'test' || vars.WHATSAPP_MODE == 'live') && (github.event_name == 'schedule' || inputs.send) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: whatsapp
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/download-artifact@v4
+        with:
+          name: posters-json
+          path: site
+      - name: Send
+        env:
+          WHATSAPP_TOKEN: ${{ secrets.WHATSAPP_TOKEN }}
+          WHATSAPP_PHONE_NUMBER_ID: ${{ secrets.WHATSAPP_PHONE_NUMBER_ID }}
+          WHATSAPP_MODE: ${{ vars.WHATSAPP_MODE }}
+          WHATSAPP_TEST_TO: ${{ vars.WHATSAPP_TEST_TO }}
+          WHATSAPP_TEMPLATE: ${{ vars.WHATSAPP_TEMPLATE }}
+          WHATSAPP_LANG: ${{ vars.WHATSAPP_LANG }}
+          WHATSAPP_SKIP: ${{ vars.WHATSAPP_SKIP }}
+          RESEND: ${{ inputs.resend && 'true' || 'false' }}
+        run: node src/send.js --posters site/posters.json
+      - name: Remember who was sent
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state/sent.json 2>/dev/null || exit 0
+          git diff --cached --quiet && exit 0
+          git commit -m "WhatsApp sent log ${{ github.run_id }} [skip ci]"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done

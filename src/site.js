@@ -4,6 +4,7 @@
 //   node src/site.js --out site --date 2026-12-08
 import { mkdir, writeFile, readFile, rm, cp } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { buildPosters, closeBrowser, nowInZone } from './index.js';
 import { config } from './config.js';
@@ -36,9 +37,17 @@ const api = process.env.APTLY_FIXTURE ? await fixtureApi(process.env.APTLY_FIXTU
   const items = [];
   const captions = [];
   const contacts = [];
+  const sendList = []; // used by src/send.js (automatic WhatsApp sending)
   for (const p of posters) {
-    await writeFile(join(out, 'img', `${p.slug}.png`), await p.png());
+    const png = await p.png();
+    await writeFile(join(out, 'img', `${p.slug}.png`), png);
     const wa = waNumber(overrides[p.clinicId] || p.phone);
+    sendList.push({
+      clinicId: p.clinicId, clinic: p.clinic, slug: p.slug, part: p.part, parts: p.parts,
+      date: p.date, dateLabel: p.dateLabel, wa, link: p.link,
+      doctorsLine: p.doctors.map(d => `${d.name}${d.specialties?.length ? ` (${d.specialties.join(', ')})` : ''} ${d.sessions.map(s => s.label).join(', ')}`).join(' • '),
+      hash: createHash('sha1').update(png).digest('hex').slice(0, 10),
+    });
     items.push({ slug: p.slug, clinic: p.parts > 1 ? `${p.clinic} (${p.part}/${p.parts})` : p.clinic, cap: p.caption, wa, waShow: showNumber(wa) });
     if (p.part === 1) contacts.push({ clinicId: p.clinicId, clinic: p.clinic, whatsapp: wa, source: overrides[p.clinicId] ? 'clinic-whatsapp.json' : 'Aptly app phoneNumber', appPhone: p.phone, appAltPhone: p.phone2 });
     if (p.part === 1) captions.push(p.caption);
@@ -59,6 +68,7 @@ const api = process.env.APTLY_FIXTURE ? await fixtureApi(process.env.APTLY_FIXTU
   await writeFile(join(out, 'all_captions.txt'), captions.join('\n\n────────────\n\n') + '\n');
   await writeFile(join(out, '.nojekyll'), '');
   await writeFile(join(out, 'contacts.json'), JSON.stringify(contacts, null, 2));
+  await writeFile(join(out, 'posters.json'), JSON.stringify({ date, posters: sendList }, null, 2));
   console.log(`\nSite for ${date}: ${posters.length} poster(s) → ${out}/`);
 } finally {
   await closeBrowser();

@@ -31,6 +31,7 @@ export async function buildPosters({ date, api, now } = {}) {
         part: p.part,
         parts: p.parts,
         date: c.date,
+        dateLabel: c.dateLabel,
         link: c.link,
         phone: c.phone,
         phone2: c.phone2,
