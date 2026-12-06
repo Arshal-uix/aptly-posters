@@ -1,0 +1,14 @@
+{
+  "name": "Aptly ഡോക്ടർ പോസ്റ്ററുകൾ",
+  "short_name": "Aptly Posters",
+  "description": "ഇന്നത്തെ ഡോക്ടർ പോസ്റ്ററുകളും WhatsApp ക്യാപ്ഷനുകളും",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F5F7FC",
+  "theme_color": "#2049BF",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

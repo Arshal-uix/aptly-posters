@@ -2,7 +2,7 @@
 // Builds a small static website with today's posters + captions (for GitHub Pages).
 //   node src/site.js --out site            → today
 //   node src/site.js --out site --date 2026-12-08
-import { mkdir, writeFile, readFile, rm } from 'node:fs/promises';
+import { mkdir, writeFile, readFile, rm, cp } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildPosters, closeBrowser, nowInZone } from './index.js';
@@ -42,6 +42,9 @@ const api = process.env.APTLY_FIXTURE ? await fixtureApi(process.env.APTLY_FIXTU
     .replace('__COUNT__', String(new Set(posters.map(p => p.clinicId)).size))
     .replace('__UPDATED__', updated)
     .replace('__DATA__', JSON.stringify(items).replace(/</g, '\\u003c'));
+  await writeFile(join(out, 'index.html'), html);
+  // PWA files: manifest, service worker, icons
+  await cp(join(ROOT, 'site-template'), out, { recursive: true, filter: src => !src.endsWith('index.html') });
   await writeFile(join(out, 'index.html'), html);
   await writeFile(join(out, 'all_captions.txt'), captions.join('\n\n────────────\n\n') + '\n');
   await writeFile(join(out, '.nojekyll'), '');
