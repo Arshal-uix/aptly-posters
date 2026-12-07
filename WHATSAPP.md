@@ -1,6 +1,6 @@
 # Automatic WhatsApp sending
 
-Every morning run (06:55 IST) builds the posters, publishes them, then sends each clinic its
+Every morning run (09:55 IST, ready by 10:00) builds the posters, publishes them, then sends each clinic its
 poster on WhatsApp through the Meta WhatsApp Cloud API. Each clinic gets at most one message a
 day (`state/sent.json` remembers). The 12:55 run only sends to clinics that were missed.
 

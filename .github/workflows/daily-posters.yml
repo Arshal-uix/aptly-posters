@@ -4,7 +4,7 @@ name: Daily doctor posters
 
 on:
   schedule:
-    - cron: '25 1 * * *'   # 06:55 IST every day (GitHub cron is in UTC)
+    - cron: '25 4 * * *'   # 09:55 IST every day, posters ready by 10:00 (GitHub cron is in UTC)
     - cron: '25 7 * * *'   # 12:55 IST refresh, picks up schedule changes made in the morning
   workflow_dispatch:        # "Run workflow" button for a manual refresh any time
     inputs:
