@@ -6,7 +6,7 @@
 //
 import { getAvailability, makeApi, nowInZone } from './availability.js';
 import { buildCaption } from './caption.js';
-import { posterHtml, splitIntoPosters } from './template.js';
+import { posterHtml, splitIntoPosters, storyHtml } from './template.js';
 import { renderPng, closeBrowser } from './renderer.js';
 
 export { getAvailability, makeApi, nowInZone, buildCaption, posterHtml, splitIntoPosters, renderPng, closeBrowser };
@@ -39,6 +39,8 @@ export async function buildPosters({ date, api, now } = {}) {
         caption,
         html,
         png: () => renderPng(html),
+        // Instagram Story version (1080×1920) built around the poster PNG
+        story: async png => renderPng(storyHtml({ posterPng: png || await renderPng(html), dateLabel: c.dateLabel }), { width: 1080, height: 1920 }),
       });
     }
   }

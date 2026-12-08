@@ -113,3 +113,30 @@ export function splitIntoPosters(clinic, max = config.maxDoctorsPerPoster) {
     parts,
   }));
 }
+
+/**
+ * Instagram Story (1080×1920): the finished poster in the middle, Instagram's
+ * top bar and bottom reply bar fall on plain brand blue. The empty band under
+ * the poster is where the link sticker goes.
+ */
+export function storyHtml({ posterPng, dateLabel }) {
+  const img = `data:image/png;base64,${Buffer.from(posterPng).toString('base64')}`;
+  return `<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'Jakarta';src:url(${FONT_JAKARTA}) format('woff2');font-weight:200 800}
+@font-face{font-family:'Serif';src:url(${FONT_SERIF}) format('woff2');font-style:italic}
+*{margin:0;padding:0;box-sizing:border-box;box-shadow:none!important}
+body{width:1080px;height:1920px;overflow:hidden;font-family:'Jakarta',sans-serif;color:#fff;position:relative;
+  background:radial-gradient(80% 40% at 100% 0%,#3A66E0 0%,transparent 70%),radial-gradient(70% 35% at 0% 100%,#1A3A9E 0%,transparent 70%),#2049BF}
+.top{position:absolute;left:0;right:0;top:215px;text-align:center;font:600 34px 'Jakarta',sans-serif;letter-spacing:.02em;color:#DCE6FF}
+.top b{color:#fff;font-weight:800}
+.poster{position:absolute;left:44px;top:300px;width:992px;height:1240px;border-radius:44px;overflow:hidden;border:6px solid rgba(255,255,255,.9)}
+.poster img{width:100%;height:100%;display:block}
+.cta{position:absolute;left:0;right:0;top:1562px;text-align:center}
+.cta .t{font:800 44px 'Jakarta',sans-serif}
+.cta .t i{font:italic 52px 'Serif',serif;font-weight:400}
+.cta .s{margin-top:10px;font:600 30px 'Jakarta',sans-serif;color:#DCE6FF}
+</style></head><body>
+<div class="poster"><img src="${img}" alt=""></div>
+<div class="cta"><div class="t">Book your token <i>online</i> 👇</div><div class="s">Tap the link below · app.aptly.care</div></div>
+</body></html>`;
+}

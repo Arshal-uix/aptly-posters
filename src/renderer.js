@@ -14,9 +14,9 @@ async function browser() {
   return browserPromise;
 }
 
-export async function renderPng(html) {
+export async function renderPng(html, { width = 1080, height = 1350 } = {}) {
   const b = await browser();
-  const page = await b.newPage({ viewport: { width: 1080, height: 1350 }, deviceScaleFactor: 1 });
+  const page = await b.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
   try {
     // networkidle waits for doctor photos / clinic image / Google Fonts to load
     await page.setContent(html, { waitUntil: 'networkidle', timeout: 30000 }).catch(() => {});

@@ -33,6 +33,7 @@ const api = process.env.APTLY_FIXTURE ? await fixtureApi(process.env.APTLY_FIXTU
   const posters = await buildPosters({ date, api });
   await rm(out, { recursive: true, force: true });
   await mkdir(join(out, 'img'), { recursive: true });
+  await mkdir(join(out, 'story'), { recursive: true });
 
   const items = [];
   const captions = [];
@@ -41,6 +42,7 @@ const api = process.env.APTLY_FIXTURE ? await fixtureApi(process.env.APTLY_FIXTU
   for (const p of posters) {
     const png = await p.png();
     await writeFile(join(out, 'img', `${p.slug}.png`), png);
+    await writeFile(join(out, 'story', `${p.slug}.png`), await p.story(png));
     const wa = waNumber(overrides[p.clinicId] || p.phone);
     sendList.push({
       clinicId: p.clinicId, clinic: p.clinic, slug: p.slug, part: p.part, parts: p.parts,
@@ -48,7 +50,7 @@ const api = process.env.APTLY_FIXTURE ? await fixtureApi(process.env.APTLY_FIXTU
       doctorsLine: p.doctors.map(d => `${d.name}${d.specialties?.length ? ` (${d.specialties.join(', ')})` : ''} ${d.sessions.map(s => s.label).join(', ')}`).join(' • '),
       hash: createHash('sha1').update(png).digest('hex').slice(0, 10),
     });
-    items.push({ slug: p.slug, clinic: p.parts > 1 ? `${p.clinic} (${p.part}/${p.parts})` : p.clinic, cap: p.caption, wa, waShow: showNumber(wa) });
+    items.push({ slug: p.slug, link: p.link, clinic: p.parts > 1 ? `${p.clinic} (${p.part}/${p.parts})` : p.clinic, cap: p.caption, wa, waShow: showNumber(wa) });
     if (p.part === 1) contacts.push({ clinicId: p.clinicId, clinic: p.clinic, whatsapp: wa, source: overrides[p.clinicId] ? 'clinic-whatsapp.json' : 'Aptly app phoneNumber', appPhone: p.phone, appAltPhone: p.phone2 });
     if (p.part === 1) captions.push(p.caption);
     console.log(`✓ ${p.slug}`);

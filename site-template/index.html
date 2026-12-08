@@ -36,7 +36,7 @@ main{max-width:640px;margin:0 auto;padding:12px max(4vw,12px) 60px;display:grid;
 .bub{margin:0 12px 12px;margin-top:-1px;padding:12px 14px;background:var(--bub);color:var(--bubink);border-radius:0 0 14px 14px;white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.5 'Baloo Chettan 2','Plus Jakarta Sans',sans-serif;-webkit-user-select:text;user-select:text}
 .row{display:flex;gap:10px;padding:0 12px 14px;align-items:center;flex-wrap:wrap}
 button{font:700 16px 'Baloo Chettan 2','Plus Jakarta Sans',sans-serif;min-height:48px;padding:10px 18px;border-radius:14px;border:0;background:var(--blue);color:#fff;cursor:pointer;flex:1}
-button.wa{background:#1FA855}button.ghost{background:transparent;color:var(--blue);border:1.5px solid var(--blue)}button.done{background:#14A05A;color:#fff;border-color:#14A05A}
+button.wa{background:#1FA855}button.ig{background:linear-gradient(45deg,#F58529,#DD2A7B 55%,#8134AF)}button.ghost{background:transparent;color:var(--blue);border:1.5px solid var(--blue)}button.done{background:#14A05A;color:#fff;border-color:#14A05A}
 .chat{padding-top:0}.chat a{min-height:48px;border-radius:14px;text-decoration:none;display:flex;flex-direction:column;justify-content:center;align-items:center;font:700 15px 'Baloo Chettan 2','Plus Jakarta Sans',sans-serif;padding:6px 12px}
 .chat .open{flex:2;background:var(--bub);color:var(--bubink);border:1.5px solid #1FA855}.chat .open small{font:600 12px 'Plus Jakarta Sans',sans-serif;opacity:.8}
 .chat .save{flex:1;border:1.5px solid var(--line);color:var(--ink);background:var(--card)}
@@ -67,6 +67,7 @@ document.getElementById('list').innerHTML=items.map((it,i)=>`<section class="car
 <img src="img/${esc(it.slug)}.png" alt="${esc(it.clinic)} — ഇന്ന് ലഭ്യമായ ഡോക്ടർമാർ" loading="${i<2?'eager':'lazy'}">
 <div class="bub" id="t${i}">${esc(it.cap)}</div>
 <div class="row"><button type="button" class="wa" data-share="${i}">WhatsApp-ൽ ഷെയർ</button><button type="button" class="ghost" data-i="${i}">ക്യാപ്ഷൻ കോപ്പി</button></div>
+<div class="row"><button type="button" class="ig" data-ig="${i}">Instagram Story</button></div>
 ${it.wa?`<div class="row chat"><a class="open" href="https://wa.me/${esc(it.wa)}" target="_blank" rel="noopener" data-open="${i}"><span>ക്ലിനിക് ചാറ്റ് തുറക്കുക</span><small>${esc(it.waShow)}</small></a><a class="save" href="img/${esc(it.slug)}.png" download="${esc(it.slug)}.png">പോസ്റ്റർ സേവ്</a></div>`:''}
 </section>`).join('');
 if(!items.length){document.getElementById('list').innerHTML='<p class="empty">ഇന്നത്തെ സെഷനുകൾ എല്ലാം കഴിഞ്ഞു, അല്ലെങ്കിൽ ഇന്ന് ഒരു ക്ലിനിക്കിലും ഡോക്ടർ ഷെഡ്യൂൾ ഇല്ല.</p>';document.querySelector('nav').style.display='none'}
@@ -82,6 +83,15 @@ document.getElementById('list').addEventListener('click',async e=>{
       if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:it.cap});}
       else{window.open('https://wa.me/?text='+encodeURIComponent(it.cap),'_blank');}
     }catch(err){}
+    return;}
+  const ib=e.target.closest('button[data-ig]');
+  if(ib){const it=items[+ib.dataset.ig];await copy(it.link); // link for the story's link sticker
+    try{const blob=await fetch('story/'+it.slug+'.png').then(r=>r.blob());
+      const file=new File([blob],it.slug+'-story.png',{type:'image/png'});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});ib.textContent='ലിങ്ക് കോപ്പി ആയി — Link sticker-ൽ paste ചെയ്യൂ';}
+      else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;a.click();ib.textContent='സേവ് ആയി — Instagram-ൽ Story ആയി ഇടൂ';}
+    }catch(err){}
+    setTimeout(()=>{ib.textContent='Instagram Story'},6000);
     return;}
   const b=e.target.closest('button[data-i]');if(!b)return;
   const i=+b.dataset.i,el=document.getElementById('t'+i);
