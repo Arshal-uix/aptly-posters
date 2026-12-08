@@ -12,6 +12,7 @@ const asDataUri = (file, mime) => `data:${mime};base64,${readFileSync(join(ROOT,
 const FONT_JAKARTA = asDataUri('assets/fonts/plus-jakarta.woff2', 'font/woff2');
 const FONT_SERIF = asDataUri('assets/fonts/instrument-serif-italic.woff2', 'font/woff2');
 const LOGO = asDataUri('assets/logo-dark.png', 'image/png');
+const STORY_BG = asDataUri('assets/story-bg.jpg', 'image/jpeg');
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -125,16 +126,15 @@ export function storyHtml({ posterPng, dateLabel }) {
 @font-face{font-family:'Jakarta';src:url(${FONT_JAKARTA}) format('woff2');font-weight:200 800}
 @font-face{font-family:'Serif';src:url(${FONT_SERIF}) format('woff2');font-style:italic}
 *{margin:0;padding:0;box-sizing:border-box;box-shadow:none!important}
-body{width:1080px;height:1920px;overflow:hidden;font-family:'Jakarta',sans-serif;color:#fff;position:relative;
-  background:radial-gradient(80% 40% at 100% 0%,#3A66E0 0%,transparent 70%),radial-gradient(70% 35% at 0% 100%,#1A3A9E 0%,transparent 70%),#2049BF}
+body{width:1080px;height:1920px;overflow:hidden;font-family:'Jakarta',sans-serif;color:#191D2F;position:relative;background:#4A90E2 url(${STORY_BG}) center/cover no-repeat}
 .top{position:absolute;left:0;right:0;top:215px;text-align:center;font:600 34px 'Jakarta',sans-serif;letter-spacing:.02em;color:#DCE6FF}
 .top b{color:#fff;font-weight:800}
-.poster{position:absolute;left:44px;top:300px;width:992px;height:1240px;border-radius:44px;overflow:hidden;border:6px solid rgba(255,255,255,.9)}
+.poster{position:absolute;left:44px;top:255px;width:992px;height:1240px;border-radius:44px;overflow:hidden;border:6px solid #fff}
 .poster img{width:100%;height:100%;display:block}
-.cta{position:absolute;left:0;right:0;top:1562px;text-align:center}
-.cta .t{font:800 44px 'Jakarta',sans-serif}
-.cta .t i{font:italic 52px 'Serif',serif;font-weight:400}
-.cta .s{margin-top:10px;font:600 30px 'Jakarta',sans-serif;color:#DCE6FF}
+.cta{position:absolute;left:50%;transform:translateX(-50%);top:1528px;text-align:center;background:#fff;border-radius:40px;padding:22px 48px;white-space:nowrap}
+.cta .t{font:800 42px 'Jakarta',sans-serif;color:#191D2F}
+.cta .t i{font:italic 50px 'Serif',serif;font-weight:400;color:#2049BF}
+.cta .s{margin-top:6px;font:600 28px 'Jakarta',sans-serif;color:#5A6178}
 </style></head><body>
 <div class="poster"><img src="${img}" alt=""></div>
 <div class="cta"><div class="t">Book your token <i>online</i> 👇</div><div class="s">Tap the link below · app.aptly.care</div></div>
