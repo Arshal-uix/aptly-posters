@@ -41,6 +41,12 @@ button.wa{background:#1FA855}button.ig{background:linear-gradient(45deg,#F58529,
 .chat .open{flex:2;background:var(--bub);color:var(--bubink);border:1.5px solid #1FA855}.chat .open small{font:600 12px 'Plus Jakarta Sans',sans-serif;opacity:.8}
 .chat .save{flex:1;border:1.5px solid var(--line);color:var(--ink);background:var(--card)}
 .empty{padding:40px 16px;text-align:center;color:var(--mut)}
+.regen{margin:14px 0 0;padding:14px 16px;border-radius:16px;background:var(--card);border:1.5px solid var(--blue)}
+.regen button{width:100%}.regen p{margin:8px 0 0;font-size:14px;color:var(--mut)}.regen p:empty{display:none}
+.regen .err{color:#C62828}.regen .ok{color:#14A05A}
+.regen .setup{margin-top:10px;font-size:14px}.regen .setup[hidden]{display:none}.regen .setup ol{margin:6px 0;padding-inline-start:20px}
+.regen input{width:100%;font:14px ui-monospace,monospace;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);margin:6px 0}
+.regen a{color:var(--blue);font-weight:700}
 button:focus-visible,nav a:focus-visible{outline:3px solid #0099FF;outline-offset:2px}
 .hint{font-size:13px;color:var(--mut);padding:0 12px 14px;margin:0}
 @media (prefers-reduced-motion:no-preference){button{transition:background .2s}}
@@ -48,6 +54,22 @@ button:focus-visible,nav a:focus-visible{outline:3px solid #0099FF;outline-offse
 <header>
 <h1>ഇന്നത്തെ ഡോക്ടർ പോസ്റ്ററുകൾ — __DATE_ML__</h1>
 <p class="sub">__COUNT__ ക്ലിനിക്കുകൾ · അപ്ഡേറ്റ് ചെയ്തത് __UPDATED__</p>
+<div class="regen" id="regen">
+<button type="button" id="regenBtn">🔄 ഇന്നത്തെ പോസ്റ്ററുകൾ വീണ്ടും ഉണ്ടാക്കുക</button>
+<p id="regenMsg">ഡോക്ടർ ലീവ് / സമയം Aptly-യിൽ മാറ്റിയ ശേഷം ഇത് അമർത്തുക. 3–4 മിനിറ്റിൽ പുതിയ പോസ്റ്ററുകൾ ഇവിടെ വരും.</p>
+<div class="setup" id="regenSetup" hidden>
+<b>ആദ്യമായി മാത്രം — GitHub കീ ചേർക്കുക:</b>
+<ol>
+<li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">ഈ ലിങ്ക്</a> തുറക്കുക (GitHub ലോഗിൻ).</li>
+<li>Name: <i>posters-button</i> · Expiration: 1 year · Repository access: <b>Only select repositories → aptly-posters</b>.</li>
+<li>Permissions → Repository → <b>Actions: Read and write</b>. പിന്നെ <b>Generate token</b>.</li>
+<li>കിട്ടുന്ന <code>github_pat_…</code> കോപ്പി ചെയ്ത് താഴെ പേസ്റ്റ് ചെയ്യുക.</li>
+</ol>
+<input id="regenTok" type="password" placeholder="github_pat_…" autocomplete="off">
+<button type="button" id="regenSave">സേവ് ചെയ്ത് ഉണ്ടാക്കുക</button>
+<p>കീ ഈ ഫോണിൽ മാത്രം സൂക്ഷിക്കും. അല്ലെങ്കിൽ <a href="https://github.com/Arshal-uix/aptly-posters/actions/workflows/daily-posters.yml" target="_blank" rel="noopener">GitHub-ൽ Run workflow</a> അമർത്താം.</p>
+</div>
+</div>
 <div class="how"><b>ക്ലിനിക്കിന് നേരിട്ട് അയക്കാൻ:</b>
 <ol>
 <li><b>പോസ്റ്റർ സേവ്</b> — പോസ്റ്റർ ഫോണിൽ സേവ് ആകും.</li>
@@ -113,6 +135,44 @@ document.getElementById('list').addEventListener('click',async e=>{
     setTimeout(()=>{b.textContent='ക്യാപ്ഷൻ കോപ്പി';b.classList.remove('done')},2500)}
   catch(err){selectText(el);b.textContent='ടെക്സ്റ്റ് സെലക്ട് ചെയ്തു — Copy അമർത്തൂ'}
 });
+}
+</script>
+<script>
+// Regenerate: starts the GitHub workflow (no WhatsApp sending) and reloads when it is done.
+{
+const API='https://api.github.com/repos/Arshal-uix/aptly-posters/actions',WF=API+'/workflows/daily-posters.yml';
+const $=id=>document.getElementById(id),btn=$('regenBtn'),msg=$('regenMsg'),setup=$('regenSetup');
+const getTok=()=>{try{return localStorage.getItem('ghTok')||''}catch{return ''}};
+const setTok=t=>{try{t?localStorage.setItem('ghTok',t):localStorage.removeItem('ghTok')}catch{}};
+const say=(t,c='')=>{msg.textContent=t;msg.className=c};
+const gh=(url,opt={})=>fetch(url,{...opt,headers:{Authorization:'Bearer '+getTok(),Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(opt.headers||{})}});
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function run(){
+  if(!getTok()){setup.hidden=false;say('');return}
+  btn.disabled=true;btn.textContent='⏳ ഉണ്ടാക്കുന്നു…';
+  const since=Date.now()-60000;
+  try{
+    const r=await gh(WF+'/dispatches',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ref:'main',inputs:{send:false}})});
+    if(r.status===401||r.status===403||r.status===404){setTok('');setup.hidden=false;throw new Error('കീ ശരിയല്ല / കാലാവധി കഴിഞ്ഞു — പുതിയ കീ ചേർക്കുക.')}
+    if(!r.ok)throw new Error('തുടങ്ങാൻ പറ്റിയില്ല ('+r.status+')');
+    say('തുടങ്ങി. 3–4 മിനിറ്റ് — ഈ പേജ് അടക്കരുത്.');
+    let id=null,t0=Date.now();
+    while(Date.now()-t0<12*60000){
+      await sleep(15000);
+      const j=await gh(WF+'/runs?event=workflow_dispatch&per_page=5').then(r=>r.json());
+      const w=(j.workflow_runs||[]).find(w=>id?w.id===id:new Date(w.created_at).getTime()>=since);
+      if(!w)continue;id=w.id;
+      const min=Math.round((Date.now()-t0)/60000);
+      if(w.status!=='completed'){say('ഉണ്ടാക്കുന്നു… ('+min+' മിനിറ്റ്)');continue}
+      if(w.conclusion==='success'){say('✓ റെഡി! പുതിയ പോസ്റ്ററുകൾ ലോഡ് ചെയ്യുന്നു…','ok');await sleep(20000);location.reload();return}
+      throw new Error('പരാജയപ്പെട്ടു ('+w.conclusion+'). ഒന്നുകൂടി ശ്രമിക്കുക.');
+    }
+    throw new Error('കൂടുതൽ സമയം എടുക്കുന്നു — കുറച്ച് കഴിഞ്ഞ് പേജ് റീലോഡ് ചെയ്യുക.');
+  }catch(e){say(e.message||'നെറ്റ്‌വർക്ക് പ്രശ്നം — ഒന്നുകൂടി ശ്രമിക്കുക.','err')}
+  btn.disabled=false;btn.textContent='🔄 ഇന്നത്തെ പോസ്റ്ററുകൾ വീണ്ടും ഉണ്ടാക്കുക';
+}
+btn.addEventListener('click',run);
+$('regenSave').addEventListener('click',()=>{const t=$('regenTok').value.trim();if(!t)return;setTok(t);$('regenTok').value='';setup.hidden=true;run()});
 }
 </script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
