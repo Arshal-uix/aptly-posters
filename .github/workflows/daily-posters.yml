@@ -3,8 +3,16 @@
 name: Daily doctor posters
 
 on:
-  # Started every day at 09:55 and 12:55 IST by a Claude scheduled task (GitHub's own
-  # cron ran up to 14 hours late on this repo). "Run workflow" also works any time.
+  # Runs by itself every day, no Claude needed. GitHub's cron can start late, so each
+  # slot has a backup 30 min later, and the `gate` job skips runs that start outside
+  # 09:30-11:59 and 12:30-14:59 IST (a very late run never posts at night).
+  # Extra runs are harmless: the site is just rebuilt, and WhatsApp sends each clinic
+  # at most once a day. "Run workflow" also works any time.
+  schedule:
+    - cron: '25 4 * * *'   # 09:55 IST
+    - cron: '55 4 * * *'   # 10:25 IST backup
+    - cron: '25 7 * * *'   # 12:55 IST
+    - cron: '55 7 * * *'   # 13:25 IST backup
   workflow_dispatch:
     inputs:
       date:
@@ -30,7 +38,24 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  gate:
+    runs-on: ubuntu-latest
+    outputs:
+      go: ${{ steps.t.outputs.go }}
+    steps:
+      - id: t
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ]; then echo go=true >> "$GITHUB_OUTPUT"; exit 0; fi
+          now=$(TZ=Asia/Kolkata date +%H%M); echo "IST now: $now"
+          if { [ "$now" -ge 0930 ] && [ "$now" -le 1159 ]; } || { [ "$now" -ge 1230 ] && [ "$now" -le 1459 ]; }; then
+            echo go=true >> "$GITHUB_OUTPUT"
+          else
+            echo "Started too late for a poster slot - skipping."; echo go=false >> "$GITHUB_OUTPUT"
+          fi
+
   build:
+    needs: gate
+    if: ${{ needs.gate.outputs.go == 'true' }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages

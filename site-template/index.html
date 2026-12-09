@@ -81,11 +81,12 @@ document.getElementById('list').addEventListener('click',async e=>{
   const ob=e.target.closest('a[data-open]');
   if(ob){copy(items[+ob.dataset.open].cap);return;}
   const sb=e.target.closest('button[data-share]');
-  if(sb){const i=+sb.dataset.share,it=items[i];await copy(it.cap);
+  // image only: no caption text, no clipboard
+  if(sb){const it=items[+sb.dataset.share];
     try{const blob=await fetch('img/'+it.slug+'.png').then(r=>r.blob());
       const file=new File([blob],it.slug+'.png',{type:'image/png'});
-      if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:it.cap});}
-      else{window.open('https://wa.me/?text='+encodeURIComponent(it.cap),'_blank');}
+      if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});}
+      else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;a.click();}
     }catch(err){}
     return;}
   const sv=e.target.closest('a[data-save]');
