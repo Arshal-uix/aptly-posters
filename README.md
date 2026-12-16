@@ -132,3 +132,10 @@ CHROME_PATH=/usr/bin/google-chrome npm test
 ```
 
 The test runs the whole pipeline against `test/fixtures/api.json`, a snapshot of real data plus a fake 7-doctor clinic, without network access. It checks these rules: ended session dropped, doctor on leave skipped, sort order, plus-code removed, empty clinic skipped, weekday switch, Part 1/2 split. It also writes the posters to `test/out/`.
+
+## Per-clinic links
+Every clinic gets a fixed page: `https://arshal-uix.github.io/aptly-posters/c/<clinic-name>/`.
+Send it to the clinic once; every morning it shows that day's poster(s) with download/share buttons and the caption.
+If nobody is available that day, the page says so (it never 404s). The list of all links is on the main page
+("ക്ലിനിക്കുകൾക്ക് സ്ഥിരം ലിങ്ക്") and in `clinic-links.txt`. The link is made from the clinic's name in Aptly,
+so renaming a clinic in Aptly changes its link.

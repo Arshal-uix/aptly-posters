@@ -6,6 +6,8 @@ export const config = {
   apiBase: env.APTLY_API_BASE || 'https://api.aptly.care/api',
   // Public booking link for a clinic: {base}/c/{clinicId}
   appBase: env.APTLY_APP_BASE || 'https://app.aptly.care',
+  // Where the posters website is published (GitHub Pages). Used for the per-clinic links.
+  siteUrl: (env.SITE_URL || 'https://arshal-uix.github.io/aptly-posters').replace(/\/$/, ''),
   // Clinic time zone — decides what "today" and "already ended" mean.
   timeZone: env.TZ_NAME || 'Asia/Kolkata',
 

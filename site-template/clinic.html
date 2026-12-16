@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ml"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__ — ഇന്നത്തെ ഡോക്ടർ പോസ്റ്റർ</title>
+<meta name="description" content="ഇന്ന് ലഭ്യമായ ഡോക്ടർമാരുടെ പോസ്റ്റർ — എല്ലാ ദിവസവും രാവിലെ അപ്ഡേറ്റ് ആകും.">
+<meta name="theme-color" content="#2049BF">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Baloo+Chettan+2:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* One clinic's own page: today's poster(s) to save or share, caption to copy. Same look as the main posters page. */
+:root{color-scheme:light dark;--bg:light-dark(#F5F7FC,#0F1220);--card:light-dark(#fff,#191D2F);--ink:light-dark(#191D2F,#EEF1FA);--mut:light-dark(#5E6479,#A3A9BD);--blue:#2049BF;--bub:light-dark(#DCF8C6,#144D37);--bubink:light-dark(#111B21,#E9EDEF);--line:light-dark(#E2E7F3,#2A3047)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Plus Jakarta Sans','Baloo Chettan 2',system-ui,sans-serif;overflow-x:clip}
+header{padding:28px max(5vw,16px) 8px;max-width:640px;margin:0 auto}
+h1{font:800 clamp(24px,6vw,32px)/1.15 'Plus Jakarta Sans','Baloo Chettan 2',sans-serif;margin:0 0 6px;letter-spacing:-.02em;text-wrap:balance}
+.sub{color:var(--mut);margin:0}
+main{max-width:640px;margin:0 auto;padding:12px max(4vw,12px) 40px;display:grid;gap:24px}
+.card{background:var(--card);border-radius:22px;overflow:hidden;border:1px solid var(--line)}
+.card img{display:block;width:100%;height:auto;aspect-ratio:1080/1350;background:#E9EEFA}
+.bub{margin:12px;padding:12px 14px;background:var(--bub);color:var(--bubink);border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.5 'Baloo Chettan 2','Plus Jakarta Sans',sans-serif;-webkit-user-select:text;user-select:text}
+.row{display:flex;gap:10px;padding:0 12px 14px;flex-wrap:wrap}
+button,.btn{font:700 16px 'Baloo Chettan 2','Plus Jakarta Sans',sans-serif;min-height:48px;padding:10px 18px;border-radius:14px;border:0;background:var(--blue);color:#fff;cursor:pointer;flex:1;text-decoration:none;display:flex;align-items:center;justify-content:center;text-align:center}
+button.wa{background:#1FA855}.ghost{background:transparent!important;color:var(--blue)!important;border:1.5px solid var(--blue)!important}button.done{background:#14A05A!important;color:#fff!important;border-color:#14A05A!important}
+.empty{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:36px 20px;text-align:center}
+.empty b{display:block;font-size:19px;margin-bottom:6px}.empty p{margin:0;color:var(--mut)}
+.note{color:var(--mut);font-size:14px;text-align:center;margin:0;padding:0 12px}
+button:focus-visible,.btn:focus-visible{outline:3px solid #0099FF;outline-offset:2px}
+</style></head><body>
+<header>
+<h1>__TITLE__</h1>
+<p class="sub" id="sub"></p>
+</header>
+<main id="main"></main>
+<script>
+{
+const d=__DATA__;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Today in Kerala (YYYY-MM-DD) — if the page is from an earlier day, the morning update hasn't come yet
+const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata'}).format(new Date());
+const stale=d.date<today;
+$('sub').textContent=(stale?'അവസാനം അപ്ഡേറ്റ് ചെയ്തത് ':'ഇന്ന് ലഭ്യമായ ഡോക്ടർമാർ · ')+d.dateMl+' · '+d.updated;
+let h='';
+if(stale)h+=`<div class="empty"><b>ഇന്നത്തെ പോസ്റ്റർ ഇതുവരെ ആയിട്ടില്ല</b><p>എല്ലാ ദിവസവും രാവിലെ ഏകദേശം 10 മണിക്ക് പോസ്റ്റർ ഇവിടെ വരും. കുറച്ച് കഴിഞ്ഞ് ഈ പേജ് വീണ്ടും തുറക്കുക.</p></div>`;
+else if(!d.posters.length)h+=`<div class="empty"><b>ഇന്ന് പോസ്റ്റർ ഇല്ല</b><p>ഇന്ന് ഈ ക്ലിനിക്കിൽ ഡോക്ടർ ഷെഡ്യൂൾ ഇല്ല (അല്ലെങ്കിൽ ഇന്നത്തെ സെഷനുകൾ കഴിഞ്ഞു).</p></div>`;
+else{
+  h+=d.posters.map((p,i)=>`<section class="card">
+<img src="${esc(p.img)}" alt="${esc(d.clinic)} — ഇന്ന് ലഭ്യമായ ഡോക്ടർമാർ${d.posters.length>1?' ('+(i+1)+'/'+d.posters.length+')':''}">
+<div class="row" style="padding-top:12px"><a class="btn" href="${esc(p.img)}" download="${esc(p.file)}" data-save="${i}">⬇️ പോസ്റ്റർ ഡൗൺലോഡ്</a><button type="button" class="wa" data-share="${i}">WhatsApp-ൽ ഷെയർ</button></div>
+<div class="row"><a class="btn ghost" href="${esc(p.story)}" download="${esc(p.file.replace('.png','-story.png'))}" data-story="${i}">Status / Story സൈസ്</a></div>
+</section>`).join('');
+  h+=`<section class="card"><div class="bub" id="cap">${esc(d.cap)}</div><div class="row"><button type="button" class="ghost" id="cp">ക്യാപ്ഷൻ കോപ്പി</button></div></section>`;
+}
+h+=`<p class="note">ഈ ലിങ്ക് സേവ് ചെയ്ത് വെക്കുക — എല്ലാ ദിവസവും രാവിലെ ഇതേ ലിങ്കിൽ പുതിയ പോസ്റ്റർ വരും.</p>`;
+$('main').innerHTML=h;
+
+const shareFile=async(url,name)=>{
+  const blob=await fetch(url,{cache:'no-store'}).then(r=>r.blob());
+  const file=new File([blob],name,{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[file]}))return navigator.share({files:[file]});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();
+};
+$('main').addEventListener('click',async e=>{
+  const s=e.target.closest('[data-share]');
+  if(s){const p=d.posters[+s.dataset.share];try{await shareFile(p.img,p.file)}catch{}return}
+  // phones: share sheet → "Save Image" puts it in the gallery/Photos; computers: normal download
+  const sv=e.target.closest('[data-save],[data-story]');
+  if(sv&&navigator.canShare&&matchMedia('(pointer:coarse)').matches){e.preventDefault();try{await shareFile(sv.getAttribute('href'),sv.getAttribute('download'))}catch{}return}
+  if(e.target.id==='cp'){const b=e.target;
+    try{await navigator.clipboard.writeText(d.cap);b.textContent='കോപ്പി ആയി ✓';b.classList.add('done')}
+    catch{const r=document.createRange();r.selectNodeContents($('cap'));const g=getSelection();g.removeAllRanges();g.addRange(r);b.textContent='ടെക്സ്റ്റ് സെലക്ട് ചെയ്തു — Copy അമർത്തൂ'}
+    setTimeout(()=>{b.textContent='ക്യാപ്ഷൻ കോപ്പി';b.classList.remove('done')},2500)}
+});
+// reload when the page comes back after a while (picks up the new day's poster)
+let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>10*60*1000)location.reload()});
+}
+</script>
+</body></html>

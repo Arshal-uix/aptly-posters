@@ -90,9 +90,10 @@ export function makeApi(fetchImpl = globalThis.fetch, base = config.apiBase) {
 /**
  * Returns [{ clinicId, clinic, address, area, logo, link, date, dateLabel,
  *            doctors: [{ id, name, specialties[], photo, sessions:[{start,stop,label}] }] }]
- * Only clinics with at least one available doctor are returned.
+ * Only clinics with at least one available doctor are returned, unless includeEmpty is set
+ * (then clinics with nobody today come back with doctors: []).
  */
-export async function getAvailability({ date, api = makeApi(), now = nowInZone(), hideEnded = config.hideEndedSessions } = {}) {
+export async function getAvailability({ date, api = makeApi(), now = nowInZone(), hideEnded = config.hideEndedSessions, includeEmpty = false } = {}) {
   date = date || now.date;
   const weekday = weekdayOf(date);
   const isToday = date === now.date;
@@ -125,7 +126,7 @@ export async function getAvailability({ date, api = makeApi(), now = nowInZone()
       };
     });
     const doctors = docs.filter(Boolean).sort((a, b) => a.sessions[0].start.localeCompare(b.sessions[0].start));
-    if (!doctors.length) return null;
+    if (!doctors.length && !includeEmpty) return null;
     return {
       clinicId: c.id,
       clinic: cleanName(detail.name),

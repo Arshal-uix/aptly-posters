@@ -48,6 +48,13 @@ button.wa{background:#1FA855}button.ig{background:linear-gradient(45deg,#F58529,
 .regen input{width:100%;font:14px ui-monospace,monospace;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);margin:6px 0}
 .regen a{color:var(--blue);font-weight:700}
 button:focus-visible,nav a:focus-visible{outline:3px solid #0099FF;outline-offset:2px}
+.links{margin:14px 0 0;border-radius:16px;background:var(--card);border:1px solid var(--line);font-size:15px}
+.links summary{padding:14px 16px;cursor:pointer;font-weight:700;color:var(--blue);list-style-position:inside}
+.links .in{padding:0 16px 14px}.links .in>p{margin:0 0 10px;color:var(--mut);font-size:14px}
+.lk{border-top:1px solid var(--line);padding:12px 0}.lk b{display:block}.lk small{color:var(--mut);font-size:12px;overflow-wrap:anywhere}
+.lk .acts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.lk .acts>*{flex:1;min-height:42px;font-size:14px;padding:6px 10px}
+.lk a.wa{border-radius:14px;background:#1FA855;color:#fff;text-decoration:none;display:flex;align-items:center;justify-content:center;font:700 14px 'Baloo Chettan 2','Plus Jakarta Sans',sans-serif}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px;margin-inline-start:6px;vertical-align:middle;background:#E3F6EA;color:#14743F}.tag.no{background:var(--line);color:var(--mut)}
 .hint{font-size:13px;color:var(--mut);padding:0 12px 14px;margin:0}
 @media (prefers-reduced-motion:no-preference){button{transition:background .2s}}
 </style></head><body>
@@ -77,6 +84,10 @@ button:focus-visible,nav a:focus-visible{outline:3px solid #0099FF;outline-offse
 <li>ചാറ്റിൽ 📎/+ → സേവ് ചെയ്ത പോസ്റ്റർ → ക്യാപ്ഷൻ ബോക്സിൽ <b>Paste</b> → അയക്കുക.</li>
 </ol>
 <p class="tip">ഗ്രൂപ്പിലേക്കോ മറ്റാർക്കെങ്കിലുമോ അയക്കാൻ <b>WhatsApp-ൽ ഷെയർ</b> ഉപയോഗിക്കുക.</p></div>
+<details class="links" id="links"><summary>🔗 ക്ലിനിക്കുകൾക്ക് സ്ഥിരം ലിങ്ക് (ഒരു തവണ അയച്ചാൽ മതി)</summary>
+<div class="in"><p>ഓരോ ക്ലിനിക്കിനും സ്വന്തം ലിങ്ക്. എല്ലാ ദിവസവും രാവിലെ ആ ലിങ്കിൽ അന്നത്തെ പോസ്റ്റർ തനിയെ വരും — അവർക്ക് തന്നെ ഡൗൺലോഡ് ചെയ്യാം. ഈ ലിങ്ക് ഒരു തവണ അയച്ചു കൊടുത്താൽ മതി.</p>
+<button type="button" class="ghost" id="allLinks">എല്ലാ ലിങ്കുകളും കോപ്പി</button>
+<div id="linkList"></div></div></details>
 </header>
 <nav><div class="scroll" id="nav"></div></nav>
 <main id="list"></main>
@@ -173,6 +184,25 @@ async function run(){
 }
 btn.addEventListener('click',run);
 $('regenSave').addEventListener('click',()=>{const t=$('regenTok').value.trim();if(!t)return;setTok(t);$('regenTok').value='';setup.hidden=true;run()});
+}
+</script>
+<script>
+// Fixed per-clinic links (c/<clinic>/), sent once to each clinic
+{
+const links=__LINKS__;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const msg=l=>`നമസ്കാരം 🙏\n${l.clinic}-ൽ ഓരോ ദിവസവും ലഭ്യമായ ഡോക്ടർമാരുടെ പോസ്റ്റർ ഈ ലിങ്കിൽ കിട്ടും:\n${l.url}\n\nഎല്ലാ ദിവസവും രാവിലെ ഏകദേശം 10 മണിക്ക് പുതിയ പോസ്റ്റർ വരും. ലിങ്ക് തുറന്ന് ഡൗൺലോഡ് ചെയ്ത് WhatsApp Status-ലോ ഗ്രൂപ്പുകളിലോ ഇടാം. ഈ ലിങ്ക് സേവ് ചെയ്ത് വെക്കുക.\n\n— Aptly Care`;
+const box=document.getElementById('links');
+if(!links.length){box.hidden=true}else{
+document.getElementById('linkList').innerHTML=links.map((l,i)=>`<div class="lk"><b>${esc(l.clinic)}<span class="tag${l.today?'':' no'}">${l.today?'ഇന്ന് പോസ്റ്റർ ഉണ്ട്':'ഇന്ന് ഇല്ല'}</span></b><small>${esc(l.url)}</small>
+<div class="acts"><button type="button" class="ghost" data-lc="${i}">മെസേജ് കോപ്പി</button><button type="button" class="ghost" data-lo="${i}">തുറക്കുക</button>${l.wa?`<a class="wa" href="https://wa.me/${esc(l.wa)}?text=${encodeURIComponent(msg(l))}" target="_blank" rel="noopener">WhatsApp-ൽ അയക്കുക</a>`:''}</div></div>`).join('');
+const flash=(b,ok)=>{const t=b.textContent;b.textContent=ok?'കോപ്പി ആയി ✓':'കോപ്പി പറ്റിയില്ല';b.classList.toggle('done',ok);setTimeout(()=>{b.textContent=t;b.classList.remove('done')},2000)};
+const copy=async t=>{try{await navigator.clipboard.writeText(t);return true}catch{return false}};
+box.addEventListener('click',async e=>{
+  const c=e.target.closest('[data-lc]');if(c){flash(c,await copy(msg(links[+c.dataset.lc])));return}
+  const o=e.target.closest('[data-lo]');if(o){open(links[+o.dataset.lo].url,'_blank','noopener');return}
+  if(e.target.id==='allLinks')flash(e.target,await copy(links.map(l=>l.clinic+'\n'+l.url).join('\n\n')));
+});}
 }
 </script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}

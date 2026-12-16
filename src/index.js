@@ -11,15 +11,19 @@ import { renderPng, closeBrowser } from './renderer.js';
 
 export { getAvailability, makeApi, nowInZone, buildCaption, posterHtml, splitIntoPosters, renderPng, closeBrowser };
 
-const slugify = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+export const slugify = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 /**
  * Everything for one day: one entry per poster (clinics with more than 6 doctors get Part 1/2…).
  * Each entry: { clinicId, clinic, slug, part, parts, date, doctors, caption, html, png() }
+ * The returned array also has `.clinics`: every clinic in Aptly (also those with nobody today),
+ * as { clinicId, clinic, slug, phone, phone2, link, hasPoster } — used for the per-clinic pages.
  */
 export async function buildPosters({ date, api, now } = {}) {
-  const clinics = await getAvailability({ date, api, now });
+  const all = await getAvailability({ date, api, now, includeEmpty: true });
+  const clinics = all.filter(c => c.doctors.length);
   const out = [];
+  out.clinics = all.map(c => ({ clinicId: c.clinicId, clinic: c.clinic, slug: slugify(c.clinic), phone: c.phone, phone2: c.phone2, link: c.link, hasPoster: c.doctors.length > 0 }));
   for (const c of clinics) {
     const caption = buildCaption(c); // one caption per clinic, all doctors
     for (const p of splitIntoPosters(c)) {
