@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Baloo+Chettan+2:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /* One clinic's own page: today's poster(s) to save or share, caption to copy. Same look as the main posters page. */
-:root{color-scheme:light dark;--bg:light-dark(#F5F7FC,#0F1220);--card:light-dark(#fff,#191D2F);--ink:light-dark(#191D2F,#EEF1FA);--mut:light-dark(#5E6479,#A3A9BD);--blue:#2049BF;--bub:light-dark(#DCF8C6,#144D37);--bubink:light-dark(#111B21,#E9EDEF);--line:light-dark(#E2E7F3,#2A3047)}
+:root{color-scheme:light;--bg:#fff;--card:light-dark(#fff,#191D2F);--ink:light-dark(#191D2F,#EEF1FA);--mut:light-dark(#5E6479,#A3A9BD);--blue:#2049BF;--bub:light-dark(#DCF8C6,#144D37);--bubink:light-dark(#111B21,#E9EDEF);--line:light-dark(#E2E7F3,#2A3047)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Plus Jakarta Sans','Baloo Chettan 2',system-ui,sans-serif;overflow-x:clip}
 header{padding:28px max(5vw,16px) 8px;max-width:640px;margin:0 auto}
@@ -48,10 +48,10 @@ else if(!d.posters.length)h+=`<div class="empty"><b>ഇന്ന് പോസ്
 else{
   h+=d.posters.map((p,i)=>`<section class="card">
 <img src="${esc(p.img)}" alt="${esc(d.clinic)} — ഇന്ന് ലഭ്യമായ ഡോക്ടർമാർ${d.posters.length>1?' ('+(i+1)+'/'+d.posters.length+')':''}">
-<div class="row" style="padding-top:12px"><a class="btn" href="${esc(p.img)}" download="${esc(p.file)}" data-save="${i}">⬇️ പോസ്റ്റർ ഡൗൺലോഡ്</a><button type="button" class="wa" data-share="${i}">WhatsApp-ൽ ഷെയർ</button></div>
-<div class="row"><a class="btn ghost" href="${esc(p.story)}" download="${esc(p.file.replace('.png','-story.png'))}" data-story="${i}">Status / Story സൈസ്</a></div>
+<div class="row" style="padding-top:12px"><a class="btn" href="${esc(p.img)}" download="${esc(p.file)}" data-save="${i}">⬇️ Download poster</a><button type="button" class="wa" data-share="${i}">Share on WhatsApp</button></div>
+<div class="row"><a class="btn ghost" href="${esc(p.story)}" download="${esc(p.file.replace('.png','-story.png'))}" data-story="${i}">Status / Story size</a></div>
 </section>`).join('');
-  h+=`<section class="card"><div class="bub" id="cap">${esc(d.cap)}</div><div class="row"><button type="button" class="ghost" id="cp">ക്യാപ്ഷൻ കോപ്പി</button></div></section>`;
+  h+=`<section class="card"><div class="bub" id="cap">${esc(d.cap)}</div><div class="row"><button type="button" class="ghost" id="cp">Copy caption</button></div></section>`;
 }
 h+=`<p class="note">ഈ ലിങ്ക് സേവ് ചെയ്ത് വെക്കുക — എല്ലാ ദിവസവും രാവിലെ ഇതേ ലിങ്കിൽ പുതിയ പോസ്റ്റർ വരും.</p>`;
 $('main').innerHTML=h;
@@ -69,9 +69,9 @@ $('main').addEventListener('click',async e=>{
   const sv=e.target.closest('[data-save],[data-story]');
   if(sv&&navigator.canShare&&matchMedia('(pointer:coarse)').matches){e.preventDefault();try{await shareFile(sv.getAttribute('href'),sv.getAttribute('download'))}catch{}return}
   if(e.target.id==='cp'){const b=e.target;
-    try{await navigator.clipboard.writeText(d.cap);b.textContent='കോപ്പി ആയി ✓';b.classList.add('done')}
-    catch{const r=document.createRange();r.selectNodeContents($('cap'));const g=getSelection();g.removeAllRanges();g.addRange(r);b.textContent='ടെക്സ്റ്റ് സെലക്ട് ചെയ്തു — Copy അമർത്തൂ'}
-    setTimeout(()=>{b.textContent='ക്യാപ്ഷൻ കോപ്പി';b.classList.remove('done')},2500)}
+    try{await navigator.clipboard.writeText(d.cap);b.textContent='Copied ✓';b.classList.add('done')}
+    catch{const r=document.createRange();r.selectNodeContents($('cap'));const g=getSelection();g.removeAllRanges();g.addRange(r);b.textContent='Text selected — tap Copy'}
+    setTimeout(()=>{b.textContent='Copy caption';b.classList.remove('done')},2500)}
 });
 // reload when the page comes back after a while (picks up the new day's poster)
 let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>10*60*1000)location.reload()});
